@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compound Interest & Tax Calculator</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white p-8 rounded-xl shadow-md max-w-4xl w-full">
+    <h1 class="text-2xl font-bold mb-6 text-center border-b pb-4 text-blue-800">Compound Interest Calculator</h1>
+    
+    <!-- PARAMETERS AT THE TOP -->
+    <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 mb-8">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">Input Parameters</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 uppercase">Current Property Tax</label>
+          <input type="number" id="inputP" value="7000" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 uppercase">Years</label>
+          <input type="number" id="inputN" value="10" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 uppercase">Annual Increase</label>
+          <input type="number" id="inputI" value="0.01" step="0.001" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 uppercase">Annual Penalty</label>
+          <input type="number" id="inputF" value="0.06" step="0.001" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button onclick="copyShareLink()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm py-2 px-4 rounded-md transition duration-150 flex items-center gap-2">
+          <span>Copy Shareable Link</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- OUTPUT AREA BELOW -->
+    <div>
+      <h2 class="text-lg font-semibold mb-4 text-gray-700">Calculated Output</h2>
+      
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+          <span class="block text-xs font-semibold text-blue-600 uppercase tracking-wider">Amount paid over the years</span>
+          <span id="outputTax" class="text-xl font-bold text-blue-900">$0.00</span>
+        </div>
+        <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+          <span class="block text-xs font-semibold text-green-600 uppercase tracking-wider">Amount Owed By Your Successors</span>
+          <span id="outputTotal" class="text-xl font-bold text-green-900">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Breakdown Table -->
+      <div class="border rounded-lg bg-gray-50 overflow-hidden">
+        <div class="max-h-80 overflow-y-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-100 sticky top-0 text-xs">
+              <tr>
+                <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase">Year</th>
+                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Tax for Year</th>
+                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Cumulative Tax</th>
+                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Terminal</th>
+                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Cumulative Value</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-gray-200 text-sm">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      // 1. Read Inputs
+      const P = parseFloat(document.getElementById('inputP').value) || 0;
+      const N = parseInt(document.getElementById('inputN').value) || 0;
+      const I = parseFloat(document.getElementById('inputI').value) || 0;
+      const F = parseFloat(document.getElementById('inputF').value) || 0;
+
+      // 2. Sync values into URL Query Parameters (replace history silently on type)
+      const params = new URLSearchParams();
+      params.set('p', P);
+      params.set('n', N);
+      params.set('i', I);
+      params.set('f', F);
+      window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+
+      // 3. Compute Loop
+      let tax_sum = 0.0;
+      let total = 0.0;
+      let tableRowsHtml = '';
+
+      for (let i = 0; i < N; i++) {
+        const tax_for_year = P * Math.pow(1 + I, i);
+        tax_sum += tax_for_year;
+        
+        const c = tax_for_year * (1 + F * (N - i));
+        total += c;
+
+        tableRowsHtml += `
+          <tr class="hover:bg-white transition-colors">
+            <td class="px-4 py-2 font-medium">${i + 1}</td>
+            <td class="px-4 py-2 text-right">${Math.round(tax_for_year).toLocaleString('en-US')}</td>
+            <td class="px-4 py-2 text-right">${Math.round(tax_sum).toLocaleString('en-US')}</td>
+            <td class="px-4 py-2 text-right">${Math.round(c).toLocaleString('en-US')}</td>
+            <td class="px-4 py-2 text-right font-semibold text-gray-700">${Math.round(total).toLocaleString('en-US')}</td>
+          </tr>
+        `;
+      }
+
+      // 4. Update DOM
+      document.getElementById('outputTax').textContent = '$' + Math.round(tax_sum).toLocaleString('en-US');
+      document.getElementById('outputTotal').textContent = '$' + Math.round(total).toLocaleString('en-US');
+      document.getElementById('tableBody').innerHTML = tableRowsHtml;
+    }
+
+    function copyShareLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert('Shareable link copied to clipboard!');
+      }).catch(err => {
+        console.error('Could not copy text: ', err);
+      });
+    }
+
+    // On page load, read query parameters if present, then compute
+    window.onload = function() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('p')) document.getElementById('inputP').value = params.get('p');
+      if (params.has('n')) document.getElementById('inputN').value = params.get('n');
+      if (params.has('i')) document.getElementById('inputI').value = params.get('i');
+      if (params.has('f')) document.getElementById('inputF').value = params.get('f');
+
+      calculate();
+    };
+  </script>
+</body>
+</html>
