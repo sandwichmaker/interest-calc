@@ -3,145 +3,312 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Compound Interest & Tax Calculator</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Multnomah County Property Tax Deferral Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f7f7f5;
+      color: #1c1f1e;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e2e2dd;
+      border-radius: 10px;
+      padding: 28px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      color: #555b58;
+      font-size: 0.95rem;
+    }
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px 20px;
+      padding: 16px 18px;
+      background: #fafaf8;
+      border: 1px solid #e6e6e1;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #464c49;
+      margin-bottom: 5px;
+      white-space: nowrap;
+    }
+    .input-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 84px;
+    }
+    .field-value .input-box { width: 140px; }
+    .field-years .input-box { width: 72px; }
+    .input-box span {
+      position: absolute;
+      color: #6b726e;
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .input-box .prefix { left: 10px; }
+    .input-box .suffix { right: 10px; }
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid #cbcbc4;
+      border-radius: 6px;
+      background: #fff;
+      color: #1c1f1e;
+    }
+    input.has-prefix { padding-left: 24px; }
+    input.has-suffix { padding-right: 26px; }
+    input[type="number"]:focus {
+      outline: 2px solid #1f5c49;
+      outline-offset: -1px;
+      border-color: #1f5c49;
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid #cbcbc4;
+      background: #fff;
+      color: #1c1f1e;
+      cursor: pointer;
+    }
+    button:hover { background: #f2f2ee; }
+    button.primary {
+      background: #1f5c49;
+      border-color: #1f5c49;
+      color: #fff;
+    }
+    button.primary:hover { background: #184a3a; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e6e6e1;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: right;
+      border-bottom: 1px solid #eeede8;
+      white-space: nowrap;
+    }
+    th {
+      background: #fafaf8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #555b58;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    tbody tr:last-child td {
+      border-bottom: none;
+      font-weight: 600;
+      background: #fafaf8;
+    }
+    .note {
+      margin: 16px 0 0;
+      font-size: 0.82rem;
+      color: #6b726e;
+    }
+    @media (max-width: 600px) {
+      .container { padding: 18px; }
+    }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-900 font-sans min-h-screen flex items-center justify-center p-4">
+<body>
+  <div class="container">
+    <h1>Multnomah County Deferred Property Tax Calculator</h1>
+    <p class="subtitle">Estimate deferred property taxes and simple interest owed at sale or settlement.</p>
 
-  <div class="bg-white p-8 rounded-xl shadow-md max-w-4xl w-full">
-    <h1 class="text-2xl font-bold mb-6 text-center border-b pb-4 text-blue-800">Compound Interest Calculator</h1>
-    
-    <!-- PARAMETERS AT THE TOP -->
-    <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 mb-8">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">Input Parameters</h2>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase">Current Property Tax</label>
-          <input type="number" id="inputP" value="7000" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase">Years</label>
-          <input type="number" id="inputN" value="10" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase">Annual Increase</label>
-          <input type="number" id="inputI" value="0.01" step="0.001" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase">Annual Penalty</label>
-          <input type="number" id="inputF" value="0.06" step="0.001" oninput="calculate()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+    <div class="inputs">
+      <div class="field field-value">
+        <label for="inputV">Assessed Value</label>
+        <div class="input-box">
+          <span class="prefix">$</span>
+          <input type="number" id="inputV" class="has-prefix" min="0" step="1000" value="274000">
         </div>
       </div>
-      <div class="mt-4 flex justify-end">
-        <button onclick="copyShareLink()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm py-2 px-4 rounded-md transition duration-150 flex items-center gap-2">
-          <span>Copy Shareable Link</span>
-        </button>
+      <div class="field field-value">
+        <label for="inputM">Market Value</label>
+        <div class="input-box">
+          <span class="prefix">$</span>
+          <input type="number" id="inputM" class="has-prefix" min="0" step="1000" value="500000">
+        </div>
+      </div>
+      <div class="field">
+        <label for="inputG">Annual Increase</label>
+        <div class="input-box">
+          <input type="number" id="inputG" class="has-suffix" min="0" step="0.1" value="3">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="inputT">Tax Rate</label>
+        <div class="input-box">
+          <input type="number" id="inputT" class="has-suffix" min="0" step="0.05" value="2">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="inputP">Deferral Interest</label>
+        <div class="input-box">
+          <input type="number" id="inputP" class="has-suffix" min="0" step="0.1" value="6">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field field-years">
+        <label for="inputN">Years</label>
+        <div class="input-box">
+          <input type="number" id="inputN" min="1" max="50" step="1" value="10">
+        </div>
       </div>
     </div>
 
-    <!-- OUTPUT AREA BELOW -->
-    <div>
-      <h2 class="text-lg font-semibold mb-4 text-gray-700">Calculated Output</h2>
-      
-      <!-- Summary Cards -->
-      <div class="grid grid-cols-2 gap-4 mb-6">
-        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
-          <span class="block text-xs font-semibold text-blue-600 uppercase tracking-wider">Amount Deferred</span>
-          <span id="outputTax" class="text-xl font-bold text-blue-900">$0.00</span>
-        </div>
-        <div class="bg-green-50 p-4 rounded-lg border border-green-100">
-          <span class="block text-xs font-semibold text-green-600 uppercase tracking-wider">Amount Owed By Your Successors</span>
-          <span id="outputTotal" class="text-xl font-bold text-green-900">$0.00</span>
-        </div>
-      </div>
-
-      <!-- Breakdown Table -->
-      <div class="border rounded-lg bg-gray-50 overflow-hidden">
-        <div class="max-h-80 overflow-y-auto">
-          <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-100 sticky top-0 text-xs">
-              <tr>
-                <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase">Year</th>
-                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Tax for Year</th>
-                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Amount Deferred</th>
-                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Penalized Tax for Year</th>
-                <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase">Due At Sale</th>
-              </tr>
-            </thead>
-            <tbody id="tableBody" class="divide-y divide-gray-200 text-sm">
-              <!-- Dynamically populated rows -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
+    <div class="actions">
+      <button type="button" onclick="resetDefaults()">Reset</button>
+      <button type="button" id="copyBtn" class="primary" onclick="copyShareLink()">Copy Shareable Link</button>
     </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Assessed Value</th>
+            <th>Market Value</th>
+            <th>Annual Tax</th>
+            <th>Total Deferred</th>
+            <th>Total Due</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <p class="note">Each row shows the payoff if settled at the end of that year, with simple interest accrued on each deferred tax bill including the current year.</p>
   </div>
 
   <script>
+    const DEFAULTS = { v: 274000, m: 500000, g: 3, t: 2, p: 6, n: 10 };
+    const fmt = x => '$' + Math.round(x).toLocaleString('en-US');
+
     function calculate() {
-      // 1. Read Inputs
-      const P = parseFloat(document.getElementById('inputP').value) || 0;
-      const N = parseInt(document.getElementById('inputN').value) || 0;
-      const I = parseFloat(document.getElementById('inputI').value) || 0;
-      const F = parseFloat(document.getElementById('inputF').value) || 0;
+      const V = Math.max(0, parseFloat(document.getElementById('inputV').value) || 0);
+      const M = Math.max(0, parseFloat(document.getElementById('inputM').value) || 0);
+      const gPct = Math.max(0, parseFloat(document.getElementById('inputG').value) || 0);
+      const tPct = Math.max(0, parseFloat(document.getElementById('inputT').value) || 0);
+      const pPct = Math.max(0, parseFloat(document.getElementById('inputP').value) || 0);
+      const N = Math.max(1, Math.min(50, parseInt(document.getElementById('inputN').value, 10) || 1));
 
-      // 2. Sync values into URL Query Parameters (replace history silently on type)
-      const params = new URLSearchParams();
-      params.set('p', P);
-      params.set('n', N);
-      params.set('i', I);
-      params.set('f', F);
-      window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+      const params = new URLSearchParams({ v: V, m: M, g: gPct, t: tPct, p: pPct, n: N });
+      try {
+        window.history.replaceState({}, '', `${window.location.pathname}?${params}`);
+      } catch (_) {}
 
-      // 3. Compute Loop
-      let tax_sum = 0.0;
-      let total = 0.0;
-      let tableRowsHtml = '';
+      const g = gPct / 100;
+      const t = tPct / 100;
+      const p = pPct / 100;
+
+      let saved = 0;
+      let owed = 0;
+      const deferred = [];
+      let rows = '';
 
       for (let i = 0; i < N; i++) {
-        const tax_for_year = P * Math.pow(1 + I, i);
-        tax_sum += tax_for_year;
-        
-        const c = tax_for_year * (1 + F * (N - i));
-        total += c;
+        const growth = Math.pow(1 + g, i);
+        const valueForYear = V * growth;
+        const marketForYear = M * growth;
+        const taxForYear = valueForYear * t;
+        saved += taxForYear;
+        deferred.push(taxForYear);
 
-        tableRowsHtml += `
-          <tr class="hover:bg-white transition-colors">
-            <td class="px-4 py-2 font-medium">${i + 1}</td>
-            <td class="px-4 py-2 text-right">${Math.round(tax_for_year).toLocaleString('en-US')}</td>
-            <td class="px-4 py-2 text-right">${Math.round(tax_sum).toLocaleString('en-US')}</td>
-            <td class="px-4 py-2 text-right">${Math.round(c).toLocaleString('en-US')}</td>
-            <td class="px-4 py-2 text-right font-semibold text-gray-700">${Math.round(total).toLocaleString('en-US')}</td>
-          </tr>
-        `;
+        owed = 0;
+        for (let j = 0; j < deferred.length; j++) {
+          owed += deferred[j] * (1 + (deferred.length - j) * p);
+        }
+
+        const savedR = Math.round(saved);
+        const owedR = Math.round(owed);
+
+        rows += `<tr>
+          <td>${i + 1}</td>
+          <td>${fmt(valueForYear)}</td>
+          <td>${fmt(marketForYear)}</td>
+          <td>${fmt(taxForYear)}</td>
+          <td>${fmt(savedR)}</td>
+          <td>${fmt(owedR)}</td>
+        </tr>`;
       }
 
-      // 4. Update DOM
-      document.getElementById('outputTax').textContent = '$' + Math.round(tax_sum).toLocaleString('en-US');
-      document.getElementById('outputTotal').textContent = '$' + Math.round(total).toLocaleString('en-US');
-      document.getElementById('tableBody').innerHTML = tableRowsHtml;
+      document.getElementById('tableBody').innerHTML = rows;
+    }
+
+    function resetDefaults() {
+      document.getElementById('inputV').value = DEFAULTS.v;
+      document.getElementById('inputM').value = DEFAULTS.m;
+      document.getElementById('inputG').value = DEFAULTS.g;
+      document.getElementById('inputT').value = DEFAULTS.t;
+      document.getElementById('inputP').value = DEFAULTS.p;
+      document.getElementById('inputN').value = DEFAULTS.n;
+      calculate();
     }
 
     function copyShareLink() {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        alert('Shareable link copied to clipboard!');
-      }).catch(err => {
-        console.error('Could not copy text: ', err);
-      });
+      const btn = document.getElementById('copyBtn');
+      const done = () => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Shareable Link'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(done).catch(() => {});
+      }
     }
 
-    // On page load, read query parameters if present, then compute
-    window.onload = function() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has('p')) document.getElementById('inputP').value = params.get('p');
-      if (params.has('n')) document.getElementById('inputN').value = params.get('n');
-      if (params.has('i')) document.getElementById('inputI').value = params.get('i');
-      if (params.has('f')) document.getElementById('inputF').value = params.get('f');
+    ['inputV', 'inputM', 'inputG', 'inputT', 'inputP', 'inputN'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
 
-      calculate();
-    };
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('v')) document.getElementById('inputV').value = params.get('v');
+    if (params.has('m')) document.getElementById('inputM').value = params.get('m');
+    if (params.has('g')) document.getElementById('inputG').value = params.get('g');
+    if (params.has('t')) document.getElementById('inputT').value = params.get('t');
+    if (params.has('p')) document.getElementById('inputP').value = params.get('p');
+    if (params.has('n')) document.getElementById('inputN').value = params.get('n');
+    calculate();
   </script>
 </body>
 </html>
